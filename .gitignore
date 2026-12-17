@@ -1,0 +1,11 @@
+*.sqlite*
+*.db*
+.env*
+*.key
+*.pem
+__pycache__/
+*.pyc
+frontend/photos/
+.venv/
+*.zip
+*.log

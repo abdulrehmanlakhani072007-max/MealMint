@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>MealMint | Operations</title><style>textarea{width:100%;padding:14px;font:inherit;border:1px solid #ccd7cc;border-radius:12px}article b{display:block}form{margin:7px 0;padding:12px}output{position:sticky;top:0;display:block;background:#dbf48c;text-align:center}input{max-width:100%}</style><body><header><div class="wrap"><strong>MealMint</strong><nav><a href="/">Customer</a><a href="/admin">Admin</a><a href="/server">Server</a><button onclick="post('/admin/logout',{}).then(()=>location.replace('/admin/login'))">Sign out</button></nav></div></header><main class="wrap"><output></output>
+<script>
+const post=(url,data)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+async function read(url){
+ const res=await fetch(url)
+ if(!res.ok){location.reload();return}
+ return res.json()
+}
+</script><h1>Server status</h1><p>Local service · Read only · Updates every 15 seconds</p><button onclick="refresh()">Refresh now</button><div id="report"></div></main><script>
+async function refresh(){
+ const report=document.getElementById('report')
+ try{
+ const d=await read('/server/data')
+ report.innerHTML=`<section><article><b>Python ${d.python}</b>Online · ${Math.floor(d.uptime/60)}m ${d.uptime%60}s uptime</article><article><b>SQLite ${d.sqlite}</b>Database check · ${d.integrity}</article><article><b>Last checked</b>${new Date().toLocaleTimeString()}</article></section><h2>Database records</h2><article>${Object.entries(d.counts).map(([t,n])=>'<div class="row">'+t+'<b>'+n+'</b></div>').join('')}</article>`
+ }catch{report.textContent='Server unavailable. Check Start.cmd.'}
+}
+refresh();setInterval(refresh,15000)
+</script></html>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>MealMint | Operations</title><style>textarea{width:100%;padding:14px;font:inherit;border:1px solid #ccd7cc;border-radius:12px}article b{display:block}form{margin:7px 0;padding:12px}output{position:sticky;top:0;display:block;background:#dbf48c;text-align:center}input{max-width:100%}</style><body><header><div class="wrap"><strong>MealMint</strong><nav><a href="/">Customer</a><a href="/admin">Admin</a><a href="/server">Server</a><button onclick="post('/admin/logout',{}).then(()=>location.replace('/admin/login'))">Sign out</button></nav></div></header><main class="wrap"><output></output>
+<script>
+const post=(url,data)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+async function read(url){
+ const res=await fetch(url)
+ if(!res.ok){location.reload();return}
+ return res.json()
+}
+</script><h1>Kitchen management</h1><p>Manage recipe instructions and estimated ingredient prices across the menu.</p>
+<h2>Recipes</h2><article><select id="dish" onchange="selectDish()"></select><p><label>Cooking time in minutes <input type="number" id="minutes" min="1" max="600"></label></p><textarea id="method" rows="5" maxlength="1500" aria-label="Method"></textarea><button class="dark" onclick="edit()">Save recipe</button></article>
+<h2>Ingredient prices</h2><p>PKR per kilogram, litre, piece or slice</p>
+<form id="create"><input required placeholder="New ingredient" pattern="[A-Za-z][A-Za-z0-9 ]{0,38}"><select><option value="g">kg</option><option value="ml">L</option><option value="pc">pc</option><option>slice</option></select><input type="number" required min=".01" step=".01" placeholder="PKR"><button class="dark">Add ingredient</button></form>
+<div id="rates"></div></main><script>
+let data
+const el=id=>document.getElementById(id)
+function selectDish(){
+ const r=data.recipes[el('dish').value]
+ el('minutes').value=r.time
+ el('method').value=r.steps
+}
+function edit(){save({action:'edit',name:data.recipes[el('dish').value].name,minutes:+el('minutes').value,method:el('method').value})}
+el('create').onsubmit=e=>{
+ e.preventDefault()
+ const [n,u,p]=e.target.elements
+ save({action:'new',name:n.value.trim().toLowerCase().replace(/^./,x=>x.toUpperCase()),unit:u.value,rate:+p.value,quantity:0})
+}
+async function save(payload){
+ const res=await post('/admin/data',payload)
+ if(res.status===403)return location.reload()
+ document.querySelector('output').textContent=res.ok?'Saved to SQLite. Refresh the customer page to see changes.':'Check the values or duplicate name. Avoid angle brackets and ampersands.'
+ if(res.ok){data=await res.json();render();el('create').reset()}
+}
+function render(){
+ const previous=el('dish').value||0
+ el('dish').innerHTML=data.recipes.map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('')
+ el('dish').value=previous
+ selectDish()
+ el('rates').innerHTML=Object.entries(data.catalog).map(([n,[u,_,price]])=>`<form onsubmit="event.preventDefault();save({action:'price',name:'${n}',quantity:+this.elements[0].value})"><b>${n} / ${({g:'kg',ml:'L'})[u]||u}</b><div><input aria-label="${n}" type="number" value="${price}" min=".01" max="1000000" step=".01" required> <button>Save</button></div></form>`).join('')
+}
+read('/admin/data').then(d=>{data=d;render()})
+</script></html>

@@ -1,0 +1,422 @@
+{
+  "ingredients": [
+    [
+      "Rice",
+      "g",
+      350
+    ],
+    [
+      "Chicken",
+      "g",
+      850
+    ],
+    [
+      "Onion",
+      "g",
+      150
+    ],
+    [
+      "Tomato",
+      "g",
+      180
+    ],
+    [
+      "Yogurt",
+      "g",
+      280
+    ],
+    [
+      "Oil",
+      "ml",
+      600
+    ],
+    [
+      "Lentils",
+      "g",
+      400
+    ],
+    [
+      "Flour",
+      "g",
+      150
+    ],
+    [
+      "Potato",
+      "g",
+      100
+    ],
+    [
+      "Cream",
+      "ml",
+      1250
+    ],
+    [
+      "Beef",
+      "g",
+      1350
+    ],
+    [
+      "Chickpeas",
+      "g",
+      440
+    ],
+    [
+      "Egg",
+      "pc",
+      30
+    ],
+    [
+      "Milk",
+      "ml",
+      240
+    ],
+    [
+      "Sugar",
+      "g",
+      170
+    ],
+    [
+      "Bun",
+      "pc",
+      50
+    ],
+    [
+      "Lettuce",
+      "g",
+      500
+    ],
+    [
+      "Mayo",
+      "g",
+      850
+    ],
+    [
+      "Pizza base",
+      "pc",
+      180
+    ],
+    [
+      "Cheese",
+      "g",
+      2200
+    ],
+    [
+      "Tomato sauce",
+      "g",
+      540
+    ],
+    [
+      "Bread",
+      "slice",
+      15
+    ],
+    [
+      "Pita",
+      "pc",
+      60
+    ],
+    [
+      "Breadcrumbs",
+      "g",
+      500
+    ],
+    [
+      "Pasta",
+      "g",
+      600
+    ]
+  ],
+  "stock": [
+    [
+      "Rice",
+      300
+    ],
+    [
+      "Chicken",
+      250
+    ],
+    [
+      "Onion",
+      300
+    ],
+    [
+      "Tomato",
+      300
+    ],
+    [
+      "Yogurt",
+      100
+    ],
+    [
+      "Oil",
+      250
+    ],
+    [
+      "Egg",
+      4
+    ],
+    [
+      "Potato",
+      400
+    ],
+    [
+      "Bread",
+      4
+    ]
+  ],
+  "recipes": [
+    {
+      "name": "Chicken biryani",
+      "time": 55,
+      "category": "Pakistani",
+      "needs": {
+        "Rice": 200,
+        "Chicken": 350,
+        "Onion": 100,
+        "Tomato": 150,
+        "Yogurt": 100,
+        "Oil": 35
+      },
+      "steps": "Soak rice for 15 minutes and parboil in salted water. Brown sliced onion in oil. Add chicken, biryani spices, tomato and yogurt and cook through. Layer with drained rice and steam covered for 15 minutes."
+    },
+    {
+      "name": "Chicken karahi",
+      "time": 35,
+      "category": "Pakistani",
+      "needs": {
+        "Chicken": 450,
+        "Tomato": 300,
+        "Oil": 40,
+        "Yogurt": 60
+      },
+      "steps": "Sear chicken in hot oil with garlic. Add chopped tomatoes, chilli and crushed coriander and simmer until the chicken is cooked through. Stir in yogurt and reduce until glossy. Finish with ginger."
+    },
+    {
+      "name": "Chicken pulao",
+      "time": 45,
+      "category": "Pakistani",
+      "needs": {
+        "Chicken": 300,
+        "Rice": 200,
+        "Onion": 100,
+        "Oil": 25
+      },
+      "steps": "Simmer chicken with whole spices in water for 20 minutes and reserve the stock. Brown onion in oil and add chicken. Add rinsed rice and enough stock to cover. Simmer covered until tender."
+    },
+    {
+      "name": "Dal chawal",
+      "time": 35,
+      "category": "Pakistani",
+      "needs": {
+        "Lentils": 130,
+        "Rice": 160,
+        "Tomato": 100,
+        "Oil": 20
+      },
+      "steps": "Rinse red lentils and simmer with turmeric and tomato until soft. Cook rice separately. Fry cumin and garlic in oil and pour over the dal before serving with rice."
+    },
+    {
+      "name": "Aloo paratha",
+      "time": 35,
+      "category": "Pakistani",
+      "needs": {
+        "Flour": 180,
+        "Potato": 250,
+        "Oil": 30
+      },
+      "steps": "Boil potatoes until soft and mash with chilli and cumin. Knead flour with water and rest for 10 minutes. Fill dough rounds with potato, seal and roll gently. Cook both sides on an oiled griddle."
+    },
+    {
+      "name": "Chicken handi",
+      "time": 35,
+      "category": "Pakistani",
+      "needs": {
+        "Chicken": 350,
+        "Onion": 100,
+        "Tomato": 130,
+        "Cream": 80,
+        "Yogurt": 70,
+        "Oil": 25
+      },
+      "steps": "Soften onion in oil and blend with tomatoes. Fry chicken with garlic and add the puree. Simmer with yogurt and spices until cooked through. Stir in cream over low heat."
+    },
+    {
+      "name": "Beef keema",
+      "time": 30,
+      "category": "Pakistani",
+      "needs": {
+        "Beef": 300,
+        "Onion": 100,
+        "Tomato": 150,
+        "Oil": 25
+      },
+      "steps": "Brown onion with ginger in oil. Add minced beef and break it up while browning. Stir in tomato, cumin and chilli. Simmer until cooked and the liquid has evaporated."
+    },
+    {
+      "name": "Chana chaat",
+      "time": 15,
+      "category": "Pakistani",
+      "needs": {
+        "Chickpeas": 250,
+        "Potato": 150,
+        "Onion": 50,
+        "Tomato": 100,
+        "Yogurt": 80
+      },
+      "steps": "Dice and boil potato until tender. Cool and toss with drained cooked chickpeas, chopped onion and tomato. Fold in yogurt and chaat masala."
+    },
+    {
+      "name": "Aloo gosht",
+      "time": 90,
+      "category": "Pakistani",
+      "needs": {
+        "Beef": 350,
+        "Potato": 250,
+        "Onion": 100,
+        "Tomato": 150,
+        "Oil": 35
+      },
+      "steps": "Brown onions and beef cubes in oil. Add tomato, coriander and chilli and cook to a paste. Cover with water and simmer until nearly tender. Add potato chunks and cook until soft."
+    },
+    {
+      "name": "Chicken tikka",
+      "time": 50,
+      "category": "Pakistani",
+      "needs": {
+        "Chicken": 400,
+        "Yogurt": 120,
+        "Oil": 20
+      },
+      "steps": "Coat chicken pieces with yogurt, garlic, chilli and tikka spices. Chill for 25 minutes. Brush with oil and grill, turning often until cooked through."
+    },
+    {
+      "name": "Masala omelette",
+      "time": 12,
+      "category": "Pakistani",
+      "needs": {
+        "Egg": 3,
+        "Tomato": 70,
+        "Onion": 50,
+        "Oil": 15
+      },
+      "steps": "Soften finely chopped onion and tomato in oil. Beat eggs with salt and chilli. Pour into the pan and cook both sides until fully set."
+    },
+    {
+      "name": "Kheer",
+      "time": 50,
+      "category": "Pakistani",
+      "needs": {
+        "Rice": 50,
+        "Milk": 600,
+        "Sugar": 55
+      },
+      "steps": "Rinse and lightly crush rice. Simmer in milk with cardamom, stirring frequently until thick and soft. Stir in sugar and cook for five more minutes. Serve warm or chilled."
+    },
+    {
+      "name": "Chicken burger",
+      "time": 25,
+      "category": "Fast food",
+      "needs": {
+        "Chicken": 300,
+        "Bun": 2,
+        "Flour": 60,
+        "Oil": 40,
+        "Lettuce": 40,
+        "Mayo": 30
+      },
+      "steps": "Flatten chicken fillets and coat with seasoned flour. Shallow fry until crisp and cooked through. Toast buns and assemble with lettuce and mayo."
+    },
+    {
+      "name": "Chicken pizza",
+      "time": 30,
+      "category": "Fast food",
+      "needs": {
+        "Pizza base": 1,
+        "Chicken": 180,
+        "Cheese": 130,
+        "Tomato sauce": 80,
+        "Onion": 50
+      },
+      "steps": "Preheat oven to 220°C. Pan cook diced seasoned chicken. Spread sauce on a prepared pizza base and top with chicken, onion and cheese. Bake for 12 to 15 minutes until golden."
+    },
+    {
+      "name": "French fries",
+      "time": 40,
+      "category": "Fast food",
+      "needs": {
+        "Potato": 400,
+        "Oil": 35
+      },
+      "steps": "Cut potatoes into even sticks and rinse well. Dry thoroughly and toss with oil. Bake in a single layer at 220°C for 30 minutes, turning halfway. Season while hot."
+    },
+    {
+      "name": "Club sandwich",
+      "time": 25,
+      "category": "Fast food",
+      "needs": {
+        "Bread": 6,
+        "Chicken": 180,
+        "Egg": 2,
+        "Tomato": 80,
+        "Lettuce": 40,
+        "Mayo": 40
+      },
+      "steps": "Cook chicken thoroughly and slice thinly. Fry eggs until fully set and toast the bread. Spread mayo and layer chicken, egg, tomato and lettuce between three slices per sandwich."
+    },
+    {
+      "name": "Chicken shawarma",
+      "time": 30,
+      "category": "Fast food",
+      "needs": {
+        "Chicken": 300,
+        "Pita": 2,
+        "Yogurt": 100,
+        "Lettuce": 60,
+        "Tomato": 100,
+        "Oil": 20
+      },
+      "steps": "Reserve half the yogurt for sauce. Toss thin chicken strips with remaining yogurt, garlic and cumin. Sear in oil until cooked through. Wrap in warm pita with vegetables and reserved sauce."
+    },
+    {
+      "name": "Chicken nuggets",
+      "time": 30,
+      "category": "Fast food",
+      "needs": {
+        "Chicken": 300,
+        "Egg": 1,
+        "Flour": 40,
+        "Breadcrumbs": 100,
+        "Oil": 25
+      },
+      "steps": "Cut chicken into small even pieces. Coat with seasoned flour, beaten egg and breadcrumbs in order. Brush with oil and bake at 210°C for about 20 minutes, turning halfway until cooked through."
+    },
+    {
+      "name": "Chicken pasta",
+      "time": 25,
+      "category": "Fast food",
+      "needs": {
+        "Pasta": 180,
+        "Chicken": 200,
+        "Cream": 100,
+        "Milk": 100,
+        "Cheese": 50,
+        "Oil": 15
+      },
+      "steps": "Boil pasta until just tender and drain. Sear chicken strips with garlic in oil until cooked through. Add cream, milk and cheese over low heat. Toss with pasta."
+    },
+    {
+      "name": "Beef cheeseburger",
+      "time": 25,
+      "category": "Fast food",
+      "needs": {
+        "Beef": 300,
+        "Bun": 2,
+        "Cheese": 60,
+        "Onion": 50,
+        "Lettuce": 40,
+        "Tomato": 80
+      },
+      "steps": "Shape minced beef into two patties and season. Pan cook on both sides until fully cooked. Melt cheese on top. Stack with onion, tomato and lettuce on toasted buns."
+    }
+  ]
+}
