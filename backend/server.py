@@ -1,5 +1,8 @@
 """MealMint local server. Run with Python 3.10 or newer."""
 import json, sqlite3, re, os, webbrowser, secrets, time, sys
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.error import HTTPError
+from uuid import UUID
 from http.cookies import SimpleCookie, CookieError
 from pathlib import Path
 from wsgiref.simple_server import make_server
@@ -174,16 +177,30 @@ def provision():
 def token_hash(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
+def valid_customer_email(value):
+    return isinstance(value,str) and re.fullmatch(r"[^\s@<>\x00-\x1f\x7f]+@[^\s@<>\x00-\x1f\x7f]+\.[^\s@<>\x00-\x1f\x7f]+",value) is not None
+
+
+def valid_new_customer_password(value):
+    stripped=value.strip()
+    return len(stripped)>=6
+
+
 def authenticate(db,data,action,ip,now,old):
-    name=data.get('username','').strip().lower()
     password=data.get('password','')
     role='admin' if action=='admin' else 'customer'
     if role=='admin':
         name='admin'
-    require(re.fullmatch('[a-z0-9_]{3,32}',name) and isinstance(password,str) and 1<=len(password)<=128)
+    else:
+        identifier=data.get('email',data.get('username',''))
+        require(isinstance(identifier,str))
+        name=identifier.strip().lower()
+        require(valid_customer_email(name) or (action!='signup' and re.fullmatch('[a-z0-9_]{3,32}',name)))
+    require(isinstance(password,str) and 1<=len(password)<=128)
     db.execute('DELETE FROM attempts WHERE moment<?',(now-900,))
     db.execute('DELETE FROM sessions WHERE expires<=?',(now,))
-    bucket=('reset' if action=='reset' else role)+':'+name
+    subject=token_hash(name) if '@' in name else name
+    bucket=('reset' if action=='reset' else role)+':'+subject
     network='ip:'+ip
     for label,limit in [(bucket,8),(network,40)]:
         if db.execute('SELECT count(*) FROM attempts WHERE bucket=?',(label,)).fetchone()[0]>=limit:
@@ -195,7 +212,7 @@ def authenticate(db,data,action,ip,now,old):
     if action=='reset':
         saved=db.execute('SELECT fingerprint FROM recovery_codes WHERE owner=?',(user['id'],)).fetchone() if user else None
         code=str(data.get('recovery','')).strip()
-        if not saved or not hmac.compare_digest(saved[0],token_hash(code)) or len(password.strip())<12:
+        if not saved or not hmac.compare_digest(saved[0],token_hash(code)) or not valid_new_customer_password(password):
             return 401,None
         uid=user['id']
         fresh=secrets.token_bytes(16)
@@ -205,7 +222,7 @@ def authenticate(db,data,action,ip,now,old):
         db.execute('DELETE FROM attempts WHERE bucket=?',(bucket,))
         return 200,None
     if action=='signup':
-        if user or name=='admin' or len(password.strip())<12:
+        if user or name=='admin' or not valid_new_customer_password(password):
             return 400,None
         uid=db.execute("INSERT INTO users(username,salt,digest,role) VALUES (?,?,?,'customer')",
                        (name,salt,hashed)).lastrowid
@@ -303,6 +320,129 @@ def chef(db,uid,now,body):
         pass
     return 503,{'error':'AI unavailable. Use Recipes for pantry matches.'}
 
+def pilot_config():
+    """Invite-only Supabase customer sign-in with independent local and hosted switches."""
+    if LOCAL:
+        if DB != DATA/'supabase-pilot.sqlite' or os.getenv('MEAL_SUPABASE_PILOT') != '1':
+            return None
+    elif PUBLIC != 'https://mealmint.pythonanywhere.com' or os.getenv('MEAL_SUPABASE_CUSTOMER_AUTH') != '1':
+        return None
+    base = os.getenv('MEAL_SUPABASE_URL', '')
+    key = os.getenv('MEAL_SUPABASE_PUBLISHABLE_KEY', '')
+    if not re.fullmatch(r'https://[a-z0-9]{20}\.supabase\.co', base):
+        return None
+    if not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]+', key):
+        return None
+    try:
+        invited = frozenset(str(UUID(item.strip())) for item in
+                            os.getenv('MEAL_SUPABASE_INVITED_UUIDS', '').split(','))
+    except ValueError:
+        return None
+    return base, key, invited
+
+
+class PilotNoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def pilot_json(url, headers, data=None):
+    # Do not follow redirects or forward credentials/tokens to another origin.
+    opener = build_opener(PilotNoRedirect())
+    request = Request(url, data=data, headers=headers)
+    with opener.open(request, timeout=5) as response:
+        body = response.read(65537)
+    if len(body) > 65536:
+        raise ValueError('oversized auth response')
+    result = json.loads(body)
+    if not isinstance(result, dict):
+        raise ValueError('invalid auth response')
+    return result
+
+
+def pilot_identity(config, email, password):
+    base, key, invited = config
+    try:
+        token_response = pilot_json(base+'/auth/v1/token?grant_type=password',
+                                    {'apikey':key,'Content-Type':'application/json'},
+                                    json.dumps({'email':email,'password':password}).encode())
+        token = token_response.get('access_token')
+        expiry = token_response.get('expires_in')
+        if not isinstance(token,str) or not re.fullmatch(r'[A-Za-z0-9_.-]{12,4096}',token):
+            return 503,None
+        if type(expiry) is not int or expiry < 1:
+            return 503,None
+        user = pilot_json(base+'/auth/v1/user',{'apikey':key,'Authorization':'Bearer '+token})
+        identity = str(UUID(user['id']))
+        if identity not in invited or not user.get('email_confirmed_at') or user.get('is_anonymous'):
+            return 401,None
+        if token_response.get('user',{}).get('id') != identity:
+            return 503,None
+        return 200,(identity,min(expiry,900))
+    except HTTPError as error:
+        try:
+            return (429 if error.code == 429 else 401 if error.code in (400,401,403,422)
+                    else 503),None
+        finally:
+            error.close()
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        return 503,None
+
+
+def pilot_login(db, config, data, ip, now, old):
+    email, password = data.get('email'), data.get('password')
+    require(isinstance(email,str) and valid_customer_email(email.strip()) and
+            isinstance(password,str) and 1<=len(password)<=256)
+    db.execute('BEGIN IMMEDIATE')
+    db.execute('DELETE FROM attempts WHERE moment<?',(now-900,))
+    bucket = 'supabase-pilot-ip:'+ip
+    if db.execute('SELECT count(*) FROM attempts WHERE bucket=?',(bucket,)).fetchone()[0]>=8:
+        return 429,None
+    db.execute('INSERT INTO attempts VALUES (?,?)',(bucket,now))
+    db.commit()  # No SQLite write lock while waiting on the provider.
+    status, identity = pilot_identity(config,email.strip(),password)
+    if status != 200:
+        return status,None
+    provider_id, ttl = identity
+    # Reserved prefix contains hyphens, which built-in signup, login and reset refuse.
+    # Include the exact project namespace so another Supabase project cannot link.
+    name = 'supabase-'+config[0][8:28]+'-'+provider_id
+    db.execute('BEGIN IMMEDIATE')
+    db.execute("INSERT INTO users(username,salt,digest,role) VALUES (?,?,?,'customer') "
+               "ON CONFLICT(username) DO NOTHING",(name,secrets.token_bytes(16),secrets.token_bytes(32)))
+    owner = db.execute("SELECT id FROM users WHERE username=? AND role='customer'",(name,)).fetchone()
+    if not owner:
+        return 403,None
+    db.execute('DELETE FROM sessions WHERE expires<=? OR token=?',(now,old))
+    token = secrets.token_urlsafe(32)
+    db.execute('INSERT INTO sessions VALUES (?,?,?,?)',(token_hash(token),owner[0],now+ttl,now))
+    return 200,token
+
+
+PILOT_PAGE = b"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MealMint customer pilot</title>
+<body><main><h1>MealMint customer pilot</h1>
+<p>Only invited, verified Supabase customer accounts can sign in here.</p>
+<form id="pilot" method="post" action="/login/supabase"><label>Email <input name="email" type="email"
+autocomplete="username" required></label>
+<label>Password <input name="password" type="password" maxlength="256" autocomplete="current-password"
+required></label><button>Sign in</button><output aria-live="polite"></output></form>
+<p><a href="/login">Back to regular sign-in</a></p></main>
+<script>
+const form=document.querySelector('#pilot');
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); const output=form.querySelector('output'), button=form.querySelector('button');
+ button.disabled=true;
+ try{
+  const response=await fetch('/login/supabase',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+  if(response.ok){location.replace('/');return;}
+  output.textContent=response.status===429?'Too many attempts. Try again later.':
+   response.status===503?'Sign-in is temporarily unavailable.':'Unable to sign in with this pilot account.';
+ }catch{output.textContent='Unable to connect.';}finally{button.disabled=false;}
+});
+</script></body></html>"""
+
 def route(env,db,headers):
     path=env['PATH_INFO']
     method=env['REQUEST_METHOD']
@@ -330,6 +470,16 @@ def route(env,db,headers):
     jar=SimpleCookie(env.get('HTTP_COOKIE',''))
     hashed=token_hash(jar[cookie].value if cookie in jar else '')
     now=int(time.time())
+    pilot = pilot_config()
+    if path == '/login/supabase':
+        if not pilot:
+            return 404,{}
+        if not post:
+            return 200,PILOT_PAGE
+        status,token=pilot_login(db,pilot,data,env.get('REMOTE_ADDR','unknown'),now,hashed)
+        if token:
+            headers.append(('Set-Cookie',cookie+'='+token+flags))
+        return status,{}
     if post:
         db.execute('BEGIN IMMEDIATE')
     if post and path in ('/login','/signup','/admin/login','/reset'):
@@ -346,6 +496,10 @@ def route(env,db,headers):
     row=db.execute("""SELECT users.id,username FROM sessions JOIN users ON users.id=sessions.owner
         WHERE token=? AND role=? AND expires>? AND touched>?""",
         (hashed,role,now,now-(900 if staff else 7200))).fetchone()
+    if row and row['username'].startswith('supabase-'):
+        prefix='supabase-'+pilot[0][8:28]+'-' if pilot else ''
+        if not prefix or not row['username'].startswith(prefix) or row['username'][len(prefix):] not in pilot[2]:
+            row=None
     if not post and path in ('/','/login','/signup','/admin','/admin/login','/server'):
         if not row:
             page='login' if staff else 'customer'
@@ -353,7 +507,10 @@ def route(env,db,headers):
             page='server' if path=='/server' else 'admin'
         else:
             page='index'
-        return 200,(ROOT/'frontend'/(page+'.html')).read_bytes()
+        body=(ROOT/'frontend'/(page+'.html')).read_bytes()
+        if pilot and not row and not staff and path in ('/','/login'):
+            body=body.replace(b'</form>',b'</form><p><a href="/login/supabase">Sign in with Supabase (invite only)</a></p>',1)
+        return 200,body
     if not row:
         return 403,{}
     uid=row['id']
@@ -364,6 +521,8 @@ def route(env,db,headers):
             uptime=int(time.monotonic()-started),integrity=db.execute('PRAGMA quick_check').fetchone()[0],
             counts={t:db.execute('SELECT count(*) FROM '+t).fetchone()[0] for t in tables})
     if path=='/api/recovery' and post:
+        if row['username'].startswith('supabase-'):
+            return 403,{}
         user=db.execute("SELECT salt,digest FROM users WHERE id=? AND role='customer'",(uid,)).fetchone()
         password=data.get('password')
         require(isinstance(password,str) and 1<=len(password)<=128)
