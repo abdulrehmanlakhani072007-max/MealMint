@@ -25,3 +25,12 @@ CREATE INDEX IF NOT EXISTS attempts_time ON attempts(moment);
 CREATE TABLE IF NOT EXISTS pantry(owner INTEGER NOT NULL REFERENCES users(id), name TEXT REFERENCES ingredients(name), quantity INTEGER CHECK(quantity>0), PRIMARY KEY(owner,name));
 CREATE TABLE IF NOT EXISTS cart(owner INTEGER NOT NULL REFERENCES users(id), name TEXT REFERENCES ingredients(name), quantity INTEGER CHECK(quantity>0), PRIMARY KEY(owner,name));
 CREATE TABLE IF NOT EXISTS plan(owner INTEGER NOT NULL REFERENCES users(id), slot TEXT, recipe TEXT REFERENCES recipes(name), PRIMARY KEY(owner,slot));
+CREATE TABLE IF NOT EXISTS recovery_codes(
+ owner INTEGER PRIMARY KEY REFERENCES users(id), fingerprint TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS order_history(
+ id INTEGER PRIMARY KEY, owner INTEGER NOT NULL REFERENCES users(id),
+ created INTEGER NOT NULL, items TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('Draft','Received'))
+);
+CREATE INDEX IF NOT EXISTS order_owner ON order_history(owner,id);

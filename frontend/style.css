@@ -64,7 +64,6 @@ main{padding-bottom:55px}
 .filters{display:flex;flex-wrap:wrap;gap:9px}
 .filters input{flex:1;min-width:220px}
 #measure{width:90px}
-#newRate{width:135px}
 dialog{width:min(610px,95%)}
 dialog .pic{border-radius:14px;height:210px}
 .close{position:sticky;top:0;z-index:3;margin-left:6px}
@@ -84,3 +83,25 @@ aside{z-index:9}
 .entry small{letter-spacing:2px}
 .entry output{color:#a02f20}
 @media(max-width:720px){.entry{grid-template-columns:100%}.intro,.entry form{padding:24px}.intro h1,.intro p{display:none}.access{padding:12px}}
+#picks button{display:block;margin:10px 0;text-align:left}
+header nav button{padding:10px}
+.checkout{border-block:1px solid #dae2da;padding:18px 0;margin:18px 0}
+.checkout p{margin:8px 0 0;font-size:14px}
+#answer{overflow-wrap:anywhere}
+@media(max-width:700px){
+ header nav{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;order:3}
+ header nav button{font-size:13px;padding:10px 2px;min-height:44px}
+ .row>div{max-width:100%}
+ .row input[type=number]{max-width:90px}
+ .filters input{min-width:0;flex-basis:100%}
+ #goal{margin-bottom:10px}
+}
+.loading:before{content:"";display:inline-block;width:16px;height:16px;border:3px solid #bfdfce;border-top-color:#194f40;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading:before{animation:none}}
+details{border-bottom:1px solid #dae2da;padding:14px 0}
+summary{cursor:pointer;font-weight:600}
+#secureResult code{display:block;padding:14px;background:#e6f0e4;overflow-wrap:anywhere;user-select:all}
+#secure input,.send{display:block;margin-top:10px}
+.send{text-align:center}
+@media(max-width:700px){.checkout button{width:100%}}
